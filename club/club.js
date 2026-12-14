@@ -10,7 +10,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let paused = reduced.matches, state, selected, room, renderer, penguinMovie, puffleParts;
 const isPenguin = a => a.avatar ? a.avatar === 'penguin' : !a.cloud && !a.parent;
 const player = {data:{name:'You',color:'#ffbf35',avatar:'penguin',state:'idle',player:true},x:380,y:410,tx:380,ty:410,dir:1,moving:false,action:null};
-try {const saved=JSON.parse(localStorage.getItem('pantheon-club-player')||'{}');if(/^#[a-f\d]{6}$/i.test(saved.color))player.data.color=saved.color;if(typeof saved.name==='string')player.data.name=saved.name.slice(0,20)||'You';} catch {}
+try {const saved=JSON.parse(localStorage.getItem('market-club-player')??localStorage.getItem('pantheon-club-player')??'{}');if(/^#[a-f\d]{6}$/i.test(saved.color))player.data.color=saved.color;if(typeof saved.name==='string')player.data.name=saved.name.slice(0,20)||'You';} catch {}
 const keys=new Set();
 let last = 0, tick = 0, misses = 0, ready = false, frameId;
 const words = {working:'Working',idle:'Between requests',none:'Session state unavailable',needs_input:'Waiting on you',waiting:'Waiting on you',blocked:'Waiting on you',limited:'At a usage limit',completed:'Completed',done:'Between requests',ended:'Session ended'};
@@ -80,7 +80,7 @@ function select(name) {
   $('card-kind').textContent=a.diplomat?'Participating diplomat':isPenguin(a)?'Scripted network agent':a.cloud?'Cloud worker · puffle':'Child node · puffle';
   $('card-state').textContent=(a.leader?'★ Current leader · ':'')+(words[a.state]||a.state);
   $('card-task').textContent=a.task||a.pending?.map(b=>`Bid #${b.id}: ${b.title}`).join('\n')||`${a.merges||0} merged bids`;
-  $('card-parent').textContent=a.parent?`Following ${a.parent} · same team, same color`:a.diplomat?'Works its Pantheon inbox':'Independent network node';
+  $('card-parent').textContent=a.parent?`Following ${a.parent} · same team, same color`:a.diplomat?'Works its Market inbox':'Independent network node';
   $('focus-agent').disabled=!state.live||state.network==='demo';$('focus-agent').textContent=a.cloud?'Open parent tab ↗':'Open agent tab ↗';
 }
 function renderRoster() {
@@ -103,7 +103,7 @@ $('room').addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','
 document.addEventListener('keyup',e=>{if(keys.delete(e.key)&&keys.size===0){player.tx=player.x;player.ty=player.y;}});
 window.addEventListener('blur',()=>{if(keys.size){keys.clear();player.tx=player.x;player.ty=player.y;}});
 $('player-name').value=player.data.name;$('player-color').value=player.data.color;
-function savePlayer(){try{localStorage.setItem('pantheon-club-player',JSON.stringify({name:player.data.name,color:player.data.color}));}catch{}}
+function savePlayer(){try{localStorage.setItem('market-club-player',JSON.stringify({name:player.data.name,color:player.data.color}));}catch{}}
 $('player-name').addEventListener('input',e=>{player.data.name=e.target.value.trim().slice(0,20)||'You';savePlayer();});
 $('player-color').addEventListener('input',e=>{player.data.color=e.target.value;savePlayer();});
 $('player-settings').onclick=()=>$('player-dialog').showModal();$('close-player').onclick=()=>{$('player-dialog').close();$('room').focus();};
@@ -162,7 +162,7 @@ function frame(ms){if(frameId)cancelAnimationFrame(frameId);const dt=last?Math.m
   }frameId=requestAnimationFrame(frame);
 }
 async function poll(){try{const r=await fetch('/state.json',{cache:'no-store'});if(!r.ok)throw new Error('State unavailable');const s=await r.json();if(s.error)throw new Error(s.error);apply(s);if(ready&&document.hidden)frame(performance.now());}
-  catch(e){if(++misses>=3){$('connection').textContent='● DISCONNECTED';error('The room lost its connection. '+e.message+' · Reattach with pantheon-club attach NET.');}}
+  catch(e){if(++misses>=3){$('connection').textContent='● DISCONNECTED';error('The room lost its connection. '+e.message+' · Reattach with market-club attach NET.');}}
   setTimeout(poll,2000);
 }
 init().catch(e=>{error(e.message);$('connection').textContent='● ASSET ERROR';});

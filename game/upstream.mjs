@@ -17,5 +17,5 @@ export function transformRoomScene(source) {
                     if (this.movie === movie) movie.buildCollision(this._ss)
                         .catch((e) => console.warn('[movie] buildCollision', e));
                 });`, '// Collision and exit triggers are ready before the room is revealed.');
-  return "import {recoverPlayer} from 'virtual:pantheon-movement';\n" + code;
+  return "import {recoverPlayer} from 'virtual:market-movement';\n" + code;
 }

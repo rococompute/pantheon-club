@@ -54,7 +54,7 @@ function child(command, argv, env = {}) {
   p.on('exit', code => { if (!closing) { console.error(`${command} stopped (${code})`); close(1); } });
   return p;
 }
-child(process.env.PYTHON || 'python3', [join(here, 'pantheon-club'), 'api', input, '--port', String(apiPort)]);
+child(process.env.PYTHON || 'python3', [join(here, 'market-club'), 'api', input, '--port', String(apiPort)]);
 const entry = join(upstream, 'server/src/index.js');
 child(process.execPath, ['--import', join(here, 'game/loopback.mjs'), entry], {
   PORT: String(wsPort), PENGUIN_DB: join(data, 'penguin.db'),
@@ -74,15 +74,15 @@ try {
       },
     },
     plugins: [{
-      name: 'pantheon-igloo',
+      name: 'market-igloo',
       resolveId(id) {
-        if (id === 'virtual:pantheon-club') return '\0pantheon-club';
-        if (id === 'virtual:pantheon-movement') return '\0pantheon-movement';
-        if (id === 'virtual:pantheon-plan') return '\0pantheon-plan';
-        if (id === 'virtual:pantheon-plan-sections') return '\0pantheon-plan-sections';
+        if (id === 'virtual:market-club') return '\0market-club';
+        if (id === 'virtual:market-movement') return '\0market-movement';
+        if (id === 'virtual:market-plan') return '\0market-plan';
+        if (id === 'virtual:market-plan-sections') return '\0market-plan-sections';
       },
       load(id) {
-        const file = id === '\0pantheon-club' ? 'igloo.js' : id === '\0pantheon-movement' ? 'movement.mjs' : id === '\0pantheon-plan' ? 'plan.js' : id === '\0pantheon-plan-sections' ? 'plan-sections.mjs' : null;
+        const file = id === '\0market-club' ? 'igloo.js' : id === '\0market-movement' ? 'movement.mjs' : id === '\0market-plan' ? 'plan.js' : id === '\0market-plan-sections' ? 'plan-sections.mjs' : null;
         if (file) {
           this.addWatchFile(join(here, 'game', file));
           return readFile(join(here, 'game', file), 'utf8');
@@ -92,7 +92,7 @@ try {
         if (id.split('?')[0] === join(upstream, 'client/src/scenes/RoomScene.js')) return transformRoomScene(code);
         if (id.split('?')[0] !== join(upstream, 'client/src/main.js')) return;
         if (!code.includes('const config =')) throw new Error('Upstream entry point changed; review the Club adapter.');
-        return "import {installClub} from 'virtual:pantheon-club';\n" + code.replace('const config =', 'installClub(RoomScene);\nconst config =');
+        return "import {installClub} from 'virtual:market-club';\n" + code.replace('const config =', 'installClub(RoomScene);\nconst config =');
       },
       configureServer(server) {
         server.middlewares.use('/focus', (req, res, next) => {
@@ -118,7 +118,7 @@ try {
         break;
       }
     } catch (error) { if (i === 99) throw error; }
-    if (i === 99) throw new Error('Pantheon state bridge did not start');
+    if (i === 99) throw new Error('Market state bridge did not start');
     await new Promise(r => setTimeout(r, 100));
   }
   const url = `${origin}/?room=igloo&penguin=You`;

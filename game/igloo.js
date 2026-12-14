@@ -3,8 +3,8 @@
 import Penguin from '/src/entities/Penguin.js';
 import PuffleView from '/src/entities/PuffleView.js';
 import { MovieRoom } from '/src/movie/movie.js';
-import { installMovement } from 'virtual:pantheon-movement';
-import { PlanPoster } from 'virtual:pantheon-plan';
+import { installMovement } from 'virtual:market-movement';
+import { PlanPoster } from 'virtual:market-plan';
 
 const appearances = [
   [6, 'orange'], [12, 'blue'], [8, 'purple'], [2, 'green'], [3, 'pink'],
@@ -79,7 +79,7 @@ class IglooClub {
       const [color, species] = appearances[i % appearances.length];
       if (!p) {
         const home = { x: 215 + (i % 5) * 80, y: 280 + Math.floor(i / 5) * 65 };
-        const entity = new Penguin(this.scene, home.x, home.y, 'pantheon:' + agent.name, agent.name, color, false);
+        const entity = new Penguin(this.scene, home.x, home.y, 'market:' + agent.name, agent.name, color, false);
         p = { entity, home, species, nextMove: 0 };
         this.penguins.set(agent.name, p);
       }
@@ -106,7 +106,7 @@ class IglooClub {
         if (key === 'y') return target.y + Math.floor(slot / 2) * 25;
         return Reflect.get(target, key, target);
       } });
-      const view = new PuffleView(this.scene, { petRowId: 'pantheon:' + agent.name, name: agent.name, species: 'puffle_' + owner.species }, follow);
+      const view = new PuffleView(this.scene, { petRowId: 'market:' + agent.name, name: agent.name, species: 'puffle_' + owner.species }, follow);
       this.puffles.set(agent.name, { view, parent });
     }
   }
@@ -144,7 +144,7 @@ export function installClub(RoomScene) {
       this.igloo._editBtn = null;
     };
     this.igloo._syncEditBtn();
-    window.__pantheonClub = new IglooClub(this);
+    window.__marketClub = new IglooClub(this);
     return result;
   };
 }

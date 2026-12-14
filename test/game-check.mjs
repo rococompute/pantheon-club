@@ -49,7 +49,7 @@ try {
   };
   const until = async (expression, label, limit = 400) => {
     for (let i = 0; i < limit; i++) { if (await evaluate(expression)) return; await sleep(100); }
-    console.error('Browser state:', await evaluate("(()=>{let c=window.__pantheonClub,s=c?.scene;return {room:s?.currentRoom,ready:s?._playerReady,map:s?.mapOpen,penguins:c?.penguins.size,puffles:c?.puffles.size,body:document.body.innerText.slice(0,500),pointer:s&&[s.input.activePointer.worldX,s.input.activePointer.worldY]}})()"));
+    console.error('Browser state:', await evaluate("(()=>{let c=window.__marketClub,s=c?.scene;return {room:s?.currentRoom,ready:s?._playerReady,map:s?.mapOpen,penguins:c?.penguins.size,puffles:c?.puffles.size,body:document.body.innerText.slice(0,500),pointer:s&&[s.input.activePointer.worldX,s.input.activePointer.worldY]}})()"));
     console.error('Exceptions:', exceptions);
     throw new Error('Timed out: ' + label);
   };
@@ -69,8 +69,8 @@ try {
   await call('Runtime.enable'); await call('Network.enable');
   await call('Emulation.setDeviceMetricsOverride', { width: 1100, height: 760, deviceScaleFactor: 1, mobile: false });
   await call('Page.navigate', { url: url.href });
-  await until('window.__pantheonClub?.scene._playerReady && window.__pantheonClub.penguins.size > 0', 'own igloo and native penguins');
-  await evaluate('window.club=window.__pantheonClub;clearInterval(club.timer)');
+  await until('window.__marketClub?.scene._playerReady && window.__marketClub.penguins.size > 0', 'own igloo and native penguins');
+  await evaluate('window.club=window.__marketClub;clearInterval(club.timer)');
   await until('!club.fetching', 'last state poll');
   await evaluate(`(()=>{const roots=club.state.agents.filter(a=>a.avatar==='penguin');
     club.apply({...club.state,agents:[...roots.map(a=>({...a,state:'working'})),
@@ -85,7 +85,7 @@ try {
   const after = await evaluate('[club.scene.localPlayer.x,club.scene.localPlayer.y]');
   assert(Math.hypot(after[0] - before[0], after[1] - before[1]) > 30, 'floor click moves the player');
   await until('!!club.poster.button', 'native paper poster inside the canvas');
-  assert.equal(await evaluate("!!document.querySelector('#pantheon-club-panel')"), false, 'no page overlay or Agents chip');
+  assert.equal(await evaluate("!!document.querySelector('#market-club-panel')"), false, 'no page overlay or Agents chip');
   assert(await evaluate('[...club.penguins.values()].every(p=>!p.entity.input)'), 'agents no longer have click cards');
   await worldClick(724, 43);
   await until('club.poster.isOpen && club.poster.raw!==null', 'poster opens the market plan');
@@ -135,7 +135,7 @@ try {
     }
     await evaluate('club.poster.scrollTo(club.poster.document.rows.find(r=>r.text==="Goals").y)');
     const goalsScreenshot = await call('Page.captureScreenshot', {format:'png'});
-    await writeFile(join(tmpdir(), 'pantheon-plan-goals.png'), Buffer.from(goalsScreenshot.data, 'base64'));
+    await writeFile(join(tmpdir(), 'market-plan-goals.png'), Buffer.from(goalsScreenshot.data, 'base64'));
   }
   await evaluate('club.poster.scrollTo(0)');
   assert(await evaluate('club.poster.maxOffset > 0'), 'long plans scroll');
@@ -157,7 +157,7 @@ try {
   await worldClick(380, 200);
   assert.deepEqual(await evaluate('[club.scene.localPlayer.x,club.scene.localPlayer.y]'), after, 'reading the paper does not walk the penguin');
   const posterScreenshot = await call('Page.captureScreenshot', { format: 'png' });
-  await writeFile(join(tmpdir(), 'pantheon-plan-poster.png'), Buffer.from(posterScreenshot.data, 'base64'));
+  await writeFile(join(tmpdir(), 'market-plan-poster.png'), Buffer.from(posterScreenshot.data, 'base64'));
   await call('Input.dispatchKeyEvent', {type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
   await call('Input.dispatchKeyEvent', {type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
   await until('!club.poster.isOpen', 'close plan with Escape');
@@ -206,7 +206,7 @@ try {
   await until('club.penguins.size>0', 'own igloo restored');
   await sleep(1500);
   const screenshot = await call('Page.captureScreenshot', { format: 'png' });
-  const screenshotPath = process.env.CLUB_SCREENSHOT || join(tmpdir(), 'pantheon-native-igloo.png');
+  const screenshotPath = process.env.CLUB_SCREENSHOT || join(tmpdir(), 'market-native-igloo.png');
   await writeFile(screenshotPath, Buffer.from(screenshot.data, 'base64'));
   assert.deepEqual([...hosts].filter(h=>!['127.0.0.1','localhost'].includes(h)), [], 'all game traffic stays local');
   assert.deepEqual(exceptions, [], 'no browser exceptions');

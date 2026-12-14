@@ -6,7 +6,7 @@ The default Club View now runs the full upstream Phaser/Vite client and Node/SQL
 
 The plan poster reuses the original Ski Hill `mtn_cat_btn` artwork from `client/public/assets/movies/mtn`: shape 107 for its normal state and shape 108 for its hover state. It is rendered at native size without added lettering. The centered, scrolling reader uses the native paper from `client/public/assets/catalogues/lodge` (main-frame shape 6). The upstream `MovieRoom` renderer supplies the artwork; plan text and scroll controls stay inside Phaser, with no surrounding-page overlay. These assets are read from the locally installed pinned checkout.
 
-The copied files described below belong to the preserved standalone Coffee Shop prototype (`pantheon-club legacy-view`), not the new default game.
+The copied files described below belong to the preserved standalone Coffee Shop prototype (`market-club legacy-view`), not the new default game.
 
 The following files are copied unchanged. [provenance.json](club/assets/provenance.json) records the exact upstream paths and Git blob hashes so the copies can be audited.
 
@@ -19,7 +19,7 @@ The following files are copied unchanged. [provenance.json](club/assets/provenan
 | `club/vendor/swl.js` | `client/src/swl/swl.js` |
 | `club/vendor/swlCanvas.js` | `client/src/swl/swlCanvas.js` |
 
-`club/club.js`, `club/club.css`, and `club/index.html` implement the Pantheon-specific view. Its blue HUD styling follows the reference project's classic web HUD, adapted to agent cards, an activity ticker, and a roster. The Coffee Shop is rendered through the reference's SWL Canvas renderer; all penguins use its native `MovieRoom`/`Clip` timeline renderer and solid body color transforms, with the `ring` and `hotspot` layers hidden, and cloud puffles are composed from its original SVG character shapes and tinted to their parent's color.
+`club/club.js`, `club/club.css`, and `club/index.html` implement the Market-specific view. Its blue HUD styling follows the reference project's classic web HUD, adapted to agent cards, an activity ticker, and a roster. The Coffee Shop is rendered through the reference's SWL Canvas renderer; all penguins use its native `MovieRoom`/`Clip` timeline renderer and solid body color transforms, with the `ring` and `hotspot` layers hidden, and cloud puffles are composed from its original SVG character shapes and tinted to their parent's color.
 
 Club Penguin, Disney, and Miniclip names and marks are used only to identify this personal fan project's source and inspiration. This repository contains no affiliation or endorsement claim, commercial setup, payment integration, ads, or storefront.
 

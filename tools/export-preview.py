@@ -24,7 +24,7 @@ for name, mime in [('coffee.swl','application/octet-stream'), ('coffee-atlas.png
 for asset in (CLUB / 'assets/penguin').rglob('*'):
     if asset.is_file():
         assets['/' + asset.relative_to(CLUB).as_posix()] = data_url(asset.read_bytes(), 'application/json' if asset.suffix == '.json' else 'application/octet-stream')
-module = runpy.run_path(str(ROOT / 'pantheon-club'), run_name='pantheon_club')
+module = runpy.run_path(str(ROOT / 'market-club'), run_name='market_club')
 state = module['Demo']().state()
 # A frozen fixture makes screenshots reproducible and says DEMO in the UI.
 state['agents'][0]['state'] = 'working'
@@ -35,6 +35,6 @@ bootstrap = 'window.Worker=undefined;const offlineAssets=' + json.dumps(assets) 
 js = js.replace('img.src=src;', 'img.src=offlineAssets[src]||src;')
 page = (CLUB / 'index.html').read_text().replace('<link rel="stylesheet" href="/club.css">', '<style>' + (CLUB / 'club.css').read_text() + '</style>')
 page = page.replace('<script type="module" src="/club.js"></script>', '<script type="module">' + bootstrap + js + '</script>')
-target = Path(sys.argv[1]) if len(sys.argv)>1 else Path('/private/tmp/pantheon-club-preview.html')
+target = Path(sys.argv[1]) if len(sys.argv)>1 else Path('/private/tmp/market-club-preview.html')
 target.write_text(page)
 print(target)

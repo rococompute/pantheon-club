@@ -6,7 +6,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 const moduleName=process.env.PLAYWRIGHT_MODULE||'playwright';
 const {chromium}=await import(moduleName.startsWith('/')?pathToFileURL(moduleName).href:moduleName);
 const root=fileURLToPath(new URL('../',import.meta.url));
-const server=spawn(process.env.PYTHON||'python3',[root+'pantheon-club','legacy-view','demo'],{cwd:root,stdio:['ignore','pipe','pipe']});
+const server=spawn(process.env.PYTHON||'python3',[root+'market-club','legacy-view','demo'],{cwd:root,stdio:['ignore','pipe','pipe']});
 let browser;
 try {
  const url=await new Promise((resolve,reject)=>{
@@ -46,7 +46,7 @@ try {
  await page.getByRole('button',{name:'Customize your penguin'}).click();
  assert.equal(await page.locator('#player-name').inputValue(),'Explorer');assert.equal(await page.locator('#player-color').inputValue(),'#e239ab');
  await page.getByRole('button',{name:'Close penguin settings'}).click();
- await page.screenshot({path:process.env.CLUB_SCREENSHOT||'/private/tmp/pantheon-club-acceptance.png'});
+ await page.screenshot({path:process.env.CLUB_SCREENSHOT||'/private/tmp/market-club-acceptance.png'});
  assert.deepEqual(errors,[],'No browser runtime errors');
  console.log('Native penguins, player walking, arrow keys, counter collision, body color, dance, and saved identity: OK');
 } finally {await browser?.close();server.kill('SIGTERM');}

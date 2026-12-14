@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 # runpy functions retain their own globals, which are patched directly below.
-m = runpy.run_path(str(ROOT / 'pantheon-club'), run_name='club_test')
+m = runpy.run_path(str(ROOT / 'market-club'), run_name='club_test')
 g = m['build_state'].__globals__
 
 class ClubTests(unittest.TestCase):
@@ -152,7 +152,7 @@ class ClubTests(unittest.TestCase):
         self.assertIn(b'text/javascript',request('/club.js',legacy=True))
         for path in ['/', '/club.js', '/assets/coffee.swl']:
             self.assertIn(b'404 Not Found', request(path))
-        for path in ['/claude/key.json','/assets/../../pantheon-club','/assets/../../claude/key.json']:
+        for path in ['/claude/key.json','/assets/../../market-club','/assets/../../claude/key.json']:
             self.assertIn(b'404 Not Found',request(path))
         self.assertNotIn(b'NEVER SERVE',request('/state.json'))
         self.assertIn(b'403 Forbidden',request('/focus?agent=codex','POST','Origin: https://example.com\r\n'))

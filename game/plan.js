@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { MovieRoom } from '/src/movie/movie.js';
-import { parseSections, formatPlanText } from 'virtual:pantheon-plan-sections';
+import { parseSections, formatPlanText } from 'virtual:market-plan-sections';
 
 const DEPTH = 30000000, SS = 2.25, WIDTH = 264, HEIGHT = 300, TOP = 114;
 const FONT = 'Arial, sans-serif';

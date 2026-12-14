@@ -2,42 +2,42 @@
 # An isolated calculator market for trying Club View in a normal cmux session.
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-pantheon_root=${PANTHEON_ROOT:-$root/../pantheon}
+market_root=${MARKET_ROOT:-$root/../market}
 mode=run
 case ${1:-} in
   --prepare) mode=prepare; shift ;;
   --stop) mode=stop; shift ;;
   --help|-h)
     echo 'usage: scripts/dogfood-calculator [--prepare|--stop] [DIR]'
-    echo 'Settings: PANTHEON_ROOT, PANTHEON, CMUX, CLUB_DIPLOMATS (all four by default; empty for scripted), CLUB_BASE_PORT, CLUB_BLOCK_MS, CLUB_TERM_BLOCKS, CLUB_BID_WINDOW.'
+    echo 'Settings: MARKET_ROOT, MARKET, CMUX, CLUB_DIPLOMATS (all four by default; empty for scripted), CLUB_BASE_PORT, CLUB_BLOCK_MS, CLUB_TERM_BLOCKS, CLUB_BID_WINDOW.'
     exit 0 ;;
 esac
 if [ "$#" -gt 1 ]; then echo 'expected at most one output directory' >&2; exit 2; fi
 dogfood_dir=${1:-$root/.dogfood/calculator}
 mkdir -p "$dogfood_dir"
 dogfood_dir=$(CDPATH= cd -- "$dogfood_dir" && pwd)
-export PANTHEON=${PANTHEON:-$pantheon_root/main.exe}
-export PANTHEON_CMUX=${PANTHEON_CMUX:-$pantheon_root/integrations/cmux/pantheon-cmux}
-export PANTHEON_RUNS=$dogfood_dir/runs
+export MARKET=${MARKET:-$market_root/main.exe}
+export MARKET_CMUX=${MARKET_CMUX:-$market_root/integrations/cmux/market-cmux}
+export MARKET_RUNS=$dogfood_dir/runs
 net=$dogfood_dir/net
 diplomats='claude codex grok muse'
 if [ "${CLUB_DIPLOMATS+x}" = x ]; then diplomats=$CLUB_DIPLOMATS; fi
 block_ms=1000 term_blocks=240 bid_window=60
 if [ -z "$diplomats" ]; then block_ms=300 term_blocks=40 bid_window=8; fi
-if [ "$mode" = stop ]; then exec "$root/pantheon-club" down "$net"; fi
-if [ ! -x "$PANTHEON" ]; then echo "no Pantheon binary at $PANTHEON" >&2; exit 1; fi
+if [ "$mode" = stop ]; then exec "$root/market-club" down "$net"; fi
+if [ ! -x "$MARKET" ]; then echo "no Market binary at $MARKET" >&2; exit 1; fi
 if [ ! -d "$net" ]; then
   if [ -e "$dogfood_dir/calc" ]; then
     echo "existing calculator without a network in $dogfood_dir; choose a new directory" >&2; exit 1
   fi
   mkdir "$dogfood_dir/calc"
-  cp -R "$pantheon_root/examples/calc/." "$dogfood_dir/calc/"
-  # Scripted bidders follow the concrete goal lines used by Pantheon's quickstart.
+  cp -R "$market_root/examples/calc/." "$dogfood_dir/calc/"
+  # Scripted bidders follow the concrete goal lines used by Market's quickstart.
   printf '%s\n' '- add a sub command' '- add a mul command' > "$dogfood_dir/goal.txt"
   git -C "$dogfood_dir/calc" init -q
   git -C "$dogfood_dir/calc" add -A
   git -C "$dogfood_dir/calc" -c user.name='Club View dogfood' -c user.email=dogfood@example.invalid commit -qm 'Calculator baseline'
-  "$PANTHEON" init "$net" --repo "calc=$dogfood_dir/calc" --base-port "${CLUB_BASE_PORT:-43600}" \
+  "$MARKET" init "$net" --repo "calc=$dogfood_dir/calc" --base-port "${CLUB_BASE_PORT:-43600}" \
     --block-ms "${CLUB_BLOCK_MS:-$block_ms}" --param "term_blocks=${CLUB_TERM_BLOCKS:-$term_blocks}" --param max_merges=1 --param finish=1
 fi
 # The real example's baseline must pass before starting any nodes.
@@ -50,7 +50,7 @@ fi
 # Every provider has a real diplomat by default. An explicitly empty list uses scripted bidders.
 set -- "$net"
 if [ -n "$diplomats" ]; then set -- "$@" --diplomats "$diplomats"; fi
-"$root/pantheon-club" up "$@" -- \
+"$root/market-club" up "$@" -- \
   --goal "$dogfood_dir/goal.txt" --bid-window "${CLUB_BID_WINDOW:-$bid_window}" --deny test.sh --deny tests/test_add.sh
-printf '\nInspect: %s status %s/claude\n' "$PANTHEON" "$net"
+printf '\nInspect: %s status %s/claude\n' "$MARKET" "$net"
 printf 'Stop: %s/scripts/dogfood-calculator --stop %s\n' "$root" "$dogfood_dir"
